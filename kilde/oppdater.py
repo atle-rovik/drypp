@@ -6,6 +6,8 @@ import re,subprocess,pathlib,json,sys,tempfile,time,os,concurrent.futures as cf
 from urllib.parse import urlsplit
 R=pathlib.Path(__file__).resolve().parent;UA='drypp-katalog/1.0'
 VERT={'Tim Wendelboe':'timwendelboe.no','Kaffa':'www.kaffa.no','Supreme Roastworks':'srw.no','Lippe':'lippe.no','Langøra':'langorakaffe.no','Fjellbrent':'www.fjellbrent.no','Fuglen':'fuglencoffee.no','Kaffebrenneriet':'www.kaffebrenneriet.no','Solberg & Hansen':'shop.sh.no','Pala':'pala.no','Jacobsen & Svart':'www.jacobsensvart.no','Austrått':'www.austraattkaffebrenneri.no','Talormade':'talormade.no'}
+# bildene lastes av telefonen direkte herfra (brukes også av build.py)
+BILDE=['timwendelboe.no','www.kaffa.no','srw.no','lippe.no','langorakaffe.no','www.fjellbrent.no','fuglencoffee.no','www.kaffebrenneriet.no','shop.sh.no','pala.no','jacobsensvart.no','www.austraattkaffebrenneri.no','i1.vrs.gd']
 FELT='ovpbs'
 def sjekk(gml,ny,treff=None):
     """gir (grunner til å stoppe, brennerier uten nok treff)"""
@@ -13,9 +15,10 @@ def sjekk(gml,ny,treff=None):
     if not isinstance(ny,list) or not ny:return['listen er tom'],[]
     for k in ny:
         n=str(k.get('n'))[:50];u=urlsplit(str(k.get('u')))
-        if set(k)-set('nrovpbsud') or k.get('r') not in VERT:S.append(f'ukjent felt eller brenneri: {n}');continue
+        if set(k)-set('nrovpbsudi') or k.get('r') not in VERT:S.append(f'ukjent felt eller brenneri: {n}');continue
         if u.scheme!='https' or u.netloc!=VERT[k['r']]:S.append(f'lenke til feil sted: {n}')
         if k.get('p') not in(None,'Vasket','Naturell','Honey','Anaerob') or k.get('b') not in(None,1,2,3,4,5) or type(k.get('d')) is not int:S.append(f'ugyldig verdi: {n}')
+        if 'i' in k and not(isinstance(k['i'],str) and len(k['i'])<400 and re.fullmatch(r'https://([\w.]+)/[\w/.%+~?=&-]+',k['i']) and urlsplit(k['i']).netloc in BILDE):S.append(f'bilde fra feil sted: {n}')
         for f in 'novs':
             t=k.get(f)
             if t is None and f!='n':continue
