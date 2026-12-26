@@ -15,7 +15,7 @@ s=s.replace(a,'''<meta name="viewport" content="width=device-width,initial-scale
 s=s.replace('padding-bottom:104px}','padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}',1)
 (A/'index.html').write_text(s)
 (A/'manifest.webmanifest').write_text(json.dumps({'id':'./','name':'Drypp kaffebrygging','short_name':'Drypp','lang':'nb','start_url':'./','scope':'./','display':'standalone','background_color':'#6fe3ee','theme_color':'#6fe3ee','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},ensure_ascii=False,indent=1))
-(A/'ocr.js').write_text((R/'ocr.js').read_text());(A/'ocr/les.mjs').write_text((R/'les.mjs').read_text())
+(A/'kaffe.json').write_text((R/'kaffe.json').read_text());(A/'ocr.js').write_text((R/'ocr.js').read_text());(A/'ocr/les.mjs').write_text((R/'les.mjs').read_text())
 F=['index.html','ocr.js','manifest.webmanifest','gabarito.woff2','icon-192.png','icon-512.png','apple-touch-icon.png']
 v=hashlib.sha256(b''.join((A/f).read_bytes() for f in F)).hexdigest()[:10]
 (A/'sw.js').write_text('''const C='drypp-%s',F=%s;
@@ -24,6 +24,7 @@ addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.f
 /* siden hentes fra nettet når det svarer raskt, ellers fra telefonen */
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
  if(r.mode==='navigate'){const k=caches.open(C).then(c=>c.match('./'));e.respondWith(Promise.race([fetch(r).then(x=>x.ok?x:Promise.reject()),new Promise((_,n)=>setTimeout(n,2500))]).catch(()=>k.then(x=>x||fetch(r))));return}
+ if(r.url.endsWith('/kaffe.json')){e.respondWith(caches.open('drypples-1').then(c=>fetch(r,{cache:'no-cache'}).then(async x=>{if(!x.ok)throw 0;await c.put(r,x.clone());return x}).catch(()=>c.match(r).then(h=>h||new Response('{"k":[]}')))));return}
  /* tekstleseren er stor, så den hentes først når den brukes, og beholdes ved oppdateringer */
  if(r.url.includes('/ocr/')){e.respondWith(caches.open('drypples-1').then(async c=>{const h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok)await c.put(r,x.clone());return x}));return}
  e.respondWith(caches.open(C).then(c=>c.match(r)).then(x=>x||fetch(r)))});
