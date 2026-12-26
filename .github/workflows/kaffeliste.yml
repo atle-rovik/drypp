@@ -1,0 +1,60 @@
+name: Kaffeliste
+# Leser brennerienes nettsider hver mandag og oppdaterer kaffelisten i Drypp.
+on:
+  schedule: [{cron: '23 4 * * 1'}]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kaffeliste.yml', 'kilde/oppdater.py', 'kilde/katalog.mjs', 'kilde/sider.py']
+permissions: {}
+concurrency: kaffeliste
+jobs:
+  hent:
+    name: Les nettsidene (uten skrivetilgang)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: read}
+    outputs: {mangler: '${{ steps.les.outputs.mangler }}'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: python3 -B kilde/prov_sjekk.py
+      - id: les
+        run: |
+          python3 -B kilde/oppdater.py "$RUNNER_TEMP/ny"
+          if [ -s "$RUNNER_TEMP/ny/mangler.txt" ]; then echo "mangler=ja" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: {name: kaffeliste, path: '${{ runner.temp }}/ny/', retention-days: 7}
+  lagre:
+    name: Lagre kaffelisten
+    needs: hent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: write, pages: write}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: {name: kaffeliste, path: '${{ runner.temp }}/ny'}
+      - name: Sjekk på nytt og lagre bare listen
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python3 -B kilde/oppdater.py --sjekk "$RUNNER_TEMP/ny/kaffe.json"
+          cp "$RUNNER_TEMP/ny/kaffe.json" kaffe.json
+          cp "$RUNNER_TEMP/ny/kaffe.json" kilde/kaffe.json
+          git add kaffe.json kilde/kaffe.json
+          if git diff --cached --quiet; then echo "Ingen endringer"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Oppdater kaffelisten"
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+  varsle:
+    name: Si fra om brennerier uten treff
+    needs: [hent, lagre]
+    if: needs.hent.outputs.mangler == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: {name: kaffeliste}
+      - run: |
+          echo "Listen er oppdatert, men disse brenneriene ga for få treff:"; cat mangler.txt; exit 1
