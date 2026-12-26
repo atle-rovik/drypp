@@ -1,4 +1,4 @@
-const C='drypp-6ec9ce1613',F=["./", "ocr.js", "manifest.webmanifest", "gabarito.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const C='drypp-af8c8cfefd',F=["./", "ocr.js", "manifest.webmanifest", "gabarito.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('drypp-')&&x!==C||x.startsWith('dryppocr')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 /* siden hentes fra nettet når det svarer raskt, ellers fra telefonen */
