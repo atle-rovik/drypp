@@ -1,0 +1,2 @@
+finn.onnx og les.onnx: PP-OCRv6 small fra PaddleOCR (Apache 2.0). Endret: les.onnx er beskåret til latinske tegn, og begge er lagret med halv presisjon.
+ort.*: ONNX Runtime Web fra Microsoft (MIT).
