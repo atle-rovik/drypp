@@ -1,4 +1,4 @@
-const C='drypp-0dcb78016f',F=["./", "ocr.js", "manifest.webmanifest", "gabarito.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png"],B=["timwendelboe.no", "www.kaffa.no", "srw.no", "lippe.no", "langorakaffe.no", "www.fjellbrent.no", "fuglencoffee.no", "www.kaffebrenneriet.no", "shop.sh.no", "pala.no", "jacobsensvart.no", "www.austraattkaffebrenneri.no", "i1.vrs.gd"];
+const C='drypp-b98054195a',F=["./", "ocr.js", "manifest.webmanifest", "gabarito.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png"],B=["timwendelboe.no", "www.kaffa.no", "srw.no", "lippe.no", "langorakaffe.no", "www.fjellbrent.no", "fuglencoffee.no", "www.kaffebrenneriet.no", "shop.sh.no", "pala.no", "jacobsensvart.no", "www.austraattkaffebrenneri.no", "i1.vrs.gd"];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('drypp-')&&x!==C||x.startsWith('dryppocr')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 /* siden hentes fra nettet når det svarer raskt, ellers fra telefonen */
