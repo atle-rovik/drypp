@@ -12,7 +12,8 @@
 /* Drypp er alltid mørk. Lyse farger ligger fortsatt i light-dark(), og kommer tilbake med «color-scheme:light dark» */
 :root{color-scheme:dark;--bg:light-dark(#fff,#04212b);--ink:light-dark(#05303d,#e9fbff);--mut:light-dark(#46666f,#a3c9d3);--field:light-dark(#6fe3ee,#07586b);--fink:light-dark(#05303d,#f0fdff);--red:light-dark(#d9381e,#ff9a82);--onred:light-dark(#fff,#3b0c02);--line:light-dark(#d3e8ec,#15485a);--soft:light-dark(#eefafb,#0b3341);--coffee:light-dark(#7b2d14,#c4623a);--glass:light-dark(#effdff,#0d7389);--card:light-dark(#fff,#0b4353)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Gabarito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+/* iPhone farger feltet med klokke og batteri etter bakgrunnen på body, så den har samme farge som toppen av sidene */
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.45 Gabarito,system-ui,sans-serif;overflow-x:clip}#app{display:block;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding-bottom:104px;background:var(--bg)}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.02;font-weight:800;overflow-wrap:anywhere}h2{font-size:26px;line-height:1.1;font-weight:700}h3{font-size:18px;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;min-height:48px;border:0;border-radius:24px;padding:10px 20px;background:var(--soft);font-weight:500;font-size:16px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
