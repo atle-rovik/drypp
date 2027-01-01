@@ -1,6 +1,6 @@
-"""Lager den installerbare utgaven i app/ fra index.html."""
+"""Lager den installerbare utgaven fra kilde/index.html."""
 import hashlib,json,re,sys,pathlib
-R=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(R));sys.dont_write_bytecode=True;from oppdater import BILDE;A=R/'app';s=(R/'index.html').read_text()
+R=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(R));sys.dont_write_bytecode=True;from oppdater import BILDE;A=R.parent;s=(R/'index.html').read_text()
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>\n','',s);assert n==1
 a='<meta name="viewport" content="width=device-width,initial-scale=1">';assert a in s
@@ -32,4 +32,4 @@ addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='G
  if(r.url.includes('/ocr/')){e.respondWith(caches.open('drypples-1').then(async c=>{const h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok)await c.put(r,x.clone());return x}));return}
  e.respondWith(caches.open(C).then(c=>c.match(r)).then(x=>x||fetch(r)))});
 '''%(v,json.dumps(['./']+F[1:]),json.dumps(BILDE)))
-print('app/',v)
+print(v)
