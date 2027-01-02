@@ -12,7 +12,6 @@ s=s.replace(a,'''<meta name="viewport" content="width=device-width,initial-scale
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#07586b">
 <style>@font-face{font-family:Gabarito;src:url(gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}</style>
 <script>window.DRYPP_APP=1</script>''')
-s=s.replace('padding-bottom:104px}','padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}',1)
 (A/'index.html').write_text(s)
 (A/'manifest.webmanifest').write_text(json.dumps({'id':'./','name':'Drypp kaffebrygging','short_name':'Drypp','lang':'nb','start_url':'./','scope':'./','display':'standalone','background_color':'#07586b','theme_color':'#07586b','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},ensure_ascii=False,indent=1))
 (A/'kaffe.json').write_text((R/'kaffe.json').read_text());(A/'ocr.js').write_text((R/'ocr.js').read_text());(A/'ocr/les.mjs').write_text((R/'les.mjs').read_text())
