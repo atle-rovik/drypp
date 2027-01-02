@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),d=process.env.DRYPP_UT,er=[];let store={gear:{id:'gear',t:'gear',grinder:'k6',cal:{k6:[75,130]},mine:['k6'],water:'bloett',filter:'vanlig',expert:false}};
+const dev=async(slow=0)=>{const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+await p.exposeFunction('_w',(id,o)=>{if(o)store[id]=o;else delete store[id]});await p.exposeFunction('_r',()=>store);
+await p.addInitScript(slow=>{let cb;const em=async()=>{const s=await _r();cb({metadata:{fromCache:false},docs:Object.entries(s).map(([id,v])=>({id,data:()=>v}))})};const db={collection:()=>({onSnapshot:f=>{cb=f;setTimeout(em,slow)}}),doc:q=>{const id=q.split('/').pop();return{set:async o=>{await _w(id,JSON.parse(JSON.stringify(o)));em()},delete:async()=>{await _w(id,null);em()}}}};window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'u'}:null}},slow);
+await p.goto(process.env.DRYPP_KILDE+'/index.html');await p.waitForTimeout(200);return p};
+const p=await dev(),set=async()=>(await p.innerText('.set')).replace(/\n+/g,' | ');console.log('start',await set());
+await p.click('.valg [data-v=pdrip]');await p.click('[data-a=drip][data-v=neo]');await p.waitForTimeout(100);await p.screenshot({path:d+'n1.png',fullPage:true});
+await p.click('nav a[href="#bonner"]');for(const [n,ro,pr] of [['Lys','1','Vasket'],['Mork','5','Naturell']]){await p.click('.row > [data-a=bean]');await p.fill('#b-name',n);await p.selectOption('#b-roast',ro);await p.selectOption('#b-proc',pr);await p.click('#f [type=submit]');await p.waitForTimeout(60)}
+await p.click('nav a[href="#brygg"]');const G=await p.evaluate(()=>1);
+for(const bean of ['Lys','Mork'])for(const dr of ['neo','kalita','chemex','switch','french'])for(const g of ['wsvart','zp6']){await p.selectOption('#s-bean',{label:bean});await p.click('.valg [data-v=pdrip]');await p.locator(`[data-a=drip][data-v=${dr}]`).last().click();await p.click('button.set');await p.click(`[data-a=grinder][data-v=${g}]`);console.log(bean,dr,g,'=>',(await p.innerText('.why >> nth=0')).replace(/\n+/g,' | '),'##',await set())}
+await p.click('button.set');const ids=await p.$$eval('#ql [data-a=grinder]',e=>e.map(x=>x.dataset.v));await p.click('[data-a=close]');await p.click('.valg [data-v=pdrip]');await p.locator('[data-a=drip][data-v=neo]').last().click();
+for(const g of ids){if(g==='egen')continue;await p.click('button.set');await p.click(`[data-a=grinder][data-v=${g}]`);console.log(await set())}
+await p.click('button.set');await p.click(`[data-a=grinder][data-v=jxpro]`);
+await p.click('.valg [data-v=pmethod]');await p.waitForTimeout(80);await p.screenshot({path:d+'n2.png'});await p.locator('[data-a=method]').nth(1).click();await p.waitForTimeout(80);await p.locator('.why >> nth=0').scrollIntoViewIfNeeded();await p.screenshot({path:d+'n3.png'});console.log('manuell',(await p.innerText('.why >> nth=0')).replace(/\n/g,'|'));await p.click('[data-a=method][data-v=auto]');
+await p.waitForTimeout(200);console.log('lagret',JSON.stringify(store.gear));
+const q=await dev();console.log('ny enhet',await q.innerText('.valg'),'|',(await q.innerText('.set')).replace(/\n/g,'|'));
+const z=await dev(1500);await z.click('button.set');await z.click('[data-a=grinder][data-v=wuni]');await z.waitForTimeout(1900);console.log('treg synk',JSON.stringify(store.gear),await z.innerText('.valg'));
+await z.screenshot({path:d+'n4.png'});await z.click('nav a[href="#utstyr"]');await z.waitForTimeout(80);await z.screenshot({path:d+'n4.png'});await z.setViewportSize({width:360,height:700});console.log('w',await z.evaluate(()=>document.documentElement.scrollWidth),'feil',er);await b.close()})()

@@ -1,0 +1,5 @@
+{
+ "private": true,
+ "description": "Tester for Drypp",
+ "devDependencies": {"playwright": "1.63.0"}
+}
